@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#0b6170">
+<title>أرشيف العيادة</title>
+<style>
+:root{color-scheme:light;--bg:#eef3f4;--card:#fff;--ink:#14282e;--mute:#566c73;--line:#c9d8dc;--main:#0b6170;--on:#fff;--bad:#a32f3d}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f1d21;--card:#172a30;--ink:#e7f1f3;--mute:#9db5bc;--line:#2d474f;--main:#63c3d1;--on:#07262c;--bad:#ff8d99}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Segoe UI",Tahoma,Arial,sans-serif}
+main{max-width:720px;margin:auto;padding:16px}
+h1{font-size:1.5rem;margin:0 0 12px;color:var(--main)}
+h2{font-size:1.15rem;margin:20px 0 8px}
+button,input,select,textarea{font:inherit;color:inherit;border:1px solid var(--line);border-radius:6px;padding:8px 12px;background:var(--card)}
+input,textarea,select{width:100%}
+label{display:block;margin-bottom:10px;color:var(--mute)}
+label>*{color:var(--ink)}
+button{cursor:pointer}
+.primary{background:var(--main);color:var(--on);border-color:var(--main)}
+.danger{color:var(--bad)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.row{display:block;width:100%;text-align:start;margin-bottom:6px;border-inline-start:5px solid var(--main)}
+small{color:var(--mute);display:block}
+.visit small{margin-top:6px}
+.visit{border-top:1px solid var(--line);padding:8px 0;white-space:pre-wrap}
+#msg{color:var(--bad)}
+.thumb{width:88px;height:88px;object-fit:cover;border:1px solid var(--line);border-radius:6px;cursor:pointer}
+#zoom{position:fixed;inset:0;background:#000d;overflow:auto;display:flex;padding:12px}
+#zoom img{max-width:100%;margin:auto}
+</style>
+</head>
+<body>
+<main>
+<h1>أرشيف العيادة</h1>
+<p id="msg" role="alert"></p>
+<div id="app"></div>
+<input type="file" id="file" accept=".json" hidden>
+</main>
+<script>
+const KEY='clinic-archive-v1',app=document.getElementById('app'),msg=document.getElementById('msg');
+const FIELDS=[['cc','الشكوى'],['exam','الفحص السريري'],['lab','الفحوصات المختبرية'],['final','التشخيص النهائي'],['rx','العلاج']];
+const idb=new Promise((ok,no)=>{const r=indexedDB.open('clinic-images',1);r.onupgradeneeded=()=>r.result.createObjectStore('img');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+async function store(mode,fn){const d=await idb;return new Promise((ok,no)=>{const t=d.transaction('img',mode),r=fn(t.objectStore('img'));t.oncomplete=()=>ok(r.result);t.onerror=t.onabort=()=>no(t.error)})}
+const putImg=async url=>{const id=Date.now()+'-'+Math.random().toString(36).slice(2);await store('readwrite',o=>o.put(url,id));return id};
+const getImg=id=>store('readonly',o=>o.get(id));
+async function shrink(file){const im=await createImageBitmap(file),k=Math.min(1,1800/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.85)}
+let db=[],locked=false,query='',todayOnly=false;
+try{db=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){locked=true;msg.textContent='تعذرت قراءة البيانات المحفوظة. لن يتم الحفظ حتى لا تُستبدل. افتح الملف في متصفح Chrome أو Edge.'}
+function save(){if(locked)return;try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){msg.textContent='لم يتم الحفظ! صدّر نسخة احتياطية الآن.'}}
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const $=id=>document.getElementById(id);
+
+function list(){
+app.innerHTML=`<div class="bar"><button class="primary" id="add">إضافة مريض</button><button id="today">${todayOnly?'كل المرضى':'مواعيد اليوم'}</button><button id="exp">تصدير نسخة احتياطية</button><button id="imp">استيراد نسخة</button></div>
+<input id="q" placeholder="ابحث بالاسم أو الهاتف أو رقم الملف" value="${esc(query)}"><h2 id="count"></h2><div id="rows"></div>`;
+$('add').onclick=()=>form();
+$('today').onclick=()=>{todayOnly=!todayOnly;list()};
+$('exp').onclick=async()=>{try{const out=structuredClone(db);for(const p of out)for(const v of p.visits){v.images=[];for(const i of v.imgs||[]){const u=await getImg(i);if(u)v.images.push(u)}delete v.imgs}
+const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(out)],{type:'application/json'}));a.download='clinic-backup-'+today()+'.json';a.click()}catch(e){msg.textContent='فشل تصدير النسخة الاحتياطية.'}};
+$('imp').onclick=()=>$('file').click();
+$('q').oninput=e=>{query=e.target.value;rows()};
+rows();
+}
+function rows(){
+const q=query.trim().toLowerCase();
+const found=db.filter(p=>(!todayOnly||p.next===today())&&(p.name+' '+p.phone+' '+p.no).toLowerCase().includes(q));
+$('count').textContent='عدد المرضى: '+found.length;
+$('rows').innerHTML=found.map(p=>`<button class="row" data-id="${esc(p.id)}"><b>${esc(p.name)}</b><small>ملف ${esc(p.no)}، ${esc(p.phone)}</small></button>`).join('')||'<p>لا توجد نتائج. أضف مريضاً أو غيّر البحث.</p>';
+$('rows').querySelectorAll('.row').forEach(b=>b.onclick=()=>view(b.dataset.id));
+}
+function form(p){
+const old=p||{no:Math.max(0,...db.map(x=>+x.no||0))+1};
+const f=(k,t,type='text')=>`<label>${t}<input id="f_${k}" type="${type}" value="${esc(old[k])}"></label>`;
+app.innerHTML=f('no','رقم الملف','number')+f('name','الاسم الكامل')+f('birth','تاريخ الميلاد','date')+
+`<label>الجنس<select id="f_sex"><option>ذكر</option><option>أنثى</option></select></label>`+
+f('phone','الهاتف','tel')+f('address','العنوان')+f('history','الأمراض المزمنة والحساسية')+f('next','الموعد القادم','date')+
+`<div class="bar"><button class="primary" id="ok">حفظ المريض</button><button id="back">إلغاء</button></div>`;
+$('f_sex').value=old.sex||'ذكر';
+$('back').onclick=()=>p?view(p.id):list();
+$('ok').onclick=()=>{
+const n={id:p?p.id:String(Date.now()),visits:p?p.visits:[]};
+['no','name','birth','sex','phone','address','history','next'].forEach(k=>n[k]=$('f_'+k).value.trim());
+if(!n.name){msg.textContent='اكتب اسم المريض.';return}
+if(db.some(x=>x.id!==n.id&&x.no===n.no)){msg.textContent='رقم الملف مستخدم لمريض آخر.';return}
+msg.textContent='';
+p?db[db.findIndex(x=>x.id===p.id)]=n:db.unshift(n);
+save();view(n.id);
+};
+}
+function view(id){
+const p=db.find(x=>x.id===id);
+app.innerHTML=`<div class="bar"><button id="back">رجوع</button><button id="edit">تعديل</button><button class="danger" id="del">حذف</button></div>
+<h2>${esc(p.name)}</h2>
+<p>ملف ${esc(p.no)}، ${esc(p.sex)}، الميلاد: ${esc(p.birth)||'غير مسجل'}<br>الهاتف: ${esc(p.phone)}<br>العنوان: ${esc(p.address)}<br><b class="danger">أمراض وحساسية: ${esc(p.history)||'غير مسجلة'}</b><br>الموعد القادم: ${esc(p.next)||'لا يوجد'}</p>
+<h2>زيارة جديدة</h2>
+${FIELDS.map(([k,t])=>`<label>${t}<textarea id="v_${k}" rows="2"></textarea></label>${k==='lab'?'<label>صور الفحوصات<input type="file" id="v_imgs" accept="image/*" multiple></label>':''}`).join('')}
+<label>المراجعة القادمة<input type="date" id="v_next"></label>
+<button class="primary" id="addv">حفظ الزيارة</button>
+<h2>سجل الزيارات</h2>${p.visits.map(v=>`<div class="visit"><b>${esc(v.date)}</b>${[...FIELDS,['next','المراجعة القادمة']].filter(([k])=>v[k]).map(([k,t])=>`<small>${t}</small>${esc(v[k])}`).join('')}${v.dx?`<small>الشكوى والتشخيص</small>${esc(v.dx)}`:''}<div class="bar">${(v.imgs||[]).map(i=>`<img class="thumb" data-img="${esc(i)}" alt="صورة فحص">`).join('')}</div></div>`).join('')||'<p>لا توجد زيارات بعد.</p>'}`;
+$('back').onclick=()=>{msg.textContent='';list()};
+$('edit').onclick=()=>form(p);
+let armed=false;
+$('del').onclick=e=>{if(!armed){armed=true;e.target.textContent='اضغط مرة ثانية لتأكيد الحذف';return}p.visits.flatMap(v=>v.imgs||[]).forEach(i=>store('readwrite',o=>o.delete(i)).catch(()=>{}));db=db.filter(x=>x.id!==id);save();list()};
+app.querySelectorAll('.thumb').forEach(async el=>{try{const u=await getImg(el.dataset.img);if(!u){el.alt='الصورة غير موجودة';return}el.src=u;el.onclick=()=>{const o=document.createElement('div');o.id='zoom';const big=new Image();big.src=u;o.append(big);o.onclick=()=>o.remove();document.body.append(o)}}catch(e){el.alt='تعذر عرض الصورة'}});
+$('addv').onclick=async()=>{const btn=$('addv'),files=[...$('v_imgs').files];const v={date:today()};[...FIELDS,['next']].forEach(([k])=>v[k]=$('v_'+k).value.trim());
+if(!files.length&&![...FIELDS,['next']].some(([k])=>v[k])){msg.textContent='املأ حقلاً واحداً على الأقل.';return}
+btn.disabled=true;
+try{v.imgs=[];for(const f of files)v.imgs.push(await putImg(await shrink(f)))}
+catch(e){msg.textContent='تعذر حفظ الصورة، ولم تُحفظ الزيارة. استخدم صورة JPG أو PNG.';btn.disabled=false;return}
+msg.textContent='';p.visits.unshift(v);if(v.next)p.next=v.next;save();view(id)};
+}
+$('file').onchange=async e=>{
+try{
+const data=JSON.parse(await e.target.files[0].text());
+if(!Array.isArray(data)||!data.every(p=>p.id&&p.name&&Array.isArray(p.visits)))throw 0;
+const ids=new Set(db.map(p=>p.id));
+const added=data.filter(p=>!ids.has(p.id));
+for(const p of added)for(const v of p.visits){if(v.images){v.imgs=[];for(const u of v.images)v.imgs.push(await putImg(u));delete v.images}}
+db=db.concat(added);save();list();
+msg.textContent='تمت إضافة '+added.length+' مريض من النسخة.';
+}catch(err){msg.textContent='الملف ليس نسخة احتياطية صالحة.'}
+e.target.value='';
+};
+list();
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{msg.textContent='تعذر تفعيل العمل بدون إنترنت.'});
+</script>
+</body>
+</html>
