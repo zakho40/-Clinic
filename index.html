@@ -1,134 +1,306 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icon-192.png">
-<meta name="theme-color" content="#0b6170">
-<title>أرشيف العيادة</title>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Urology Clinic Pro</title>
 <style>
-:root{color-scheme:light;--bg:#eef3f4;--card:#fff;--ink:#14282e;--mute:#566c73;--line:#c9d8dc;--main:#0b6170;--on:#fff;--bad:#a32f3d}
-@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f1d21;--card:#172a30;--ink:#e7f1f3;--mute:#9db5bc;--line:#2d474f;--main:#63c3d1;--on:#07262c;--bad:#ff8d99}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Segoe UI",Tahoma,Arial,sans-serif}
-main{max-width:720px;margin:auto;padding:16px}
-h1{font-size:1.5rem;margin:0 0 12px;color:var(--main)}
-h2{font-size:1.15rem;margin:20px 0 8px}
-button,input,select,textarea{font:inherit;color:inherit;border:1px solid var(--line);border-radius:6px;padding:8px 12px;background:var(--card)}
-input,textarea,select{width:100%}
-label{display:block;margin-bottom:10px;color:var(--mute)}
-label>*{color:var(--ink)}
-button{cursor:pointer}
-.primary{background:var(--main);color:var(--on);border-color:var(--main)}
-.danger{color:var(--bad)}
-.bar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
-.row{display:block;width:100%;text-align:start;margin-bottom:6px;border-inline-start:5px solid var(--main)}
-small{color:var(--mute);display:block}
-.visit small{margin-top:6px}
-.visit{border-top:1px solid var(--line);padding:8px 0;white-space:pre-wrap}
-#msg{color:var(--bad)}
-.thumb{width:88px;height:88px;object-fit:cover;border:1px solid var(--line);border-radius:6px;cursor:pointer}
-#zoom{position:fixed;inset:0;background:#000d;overflow:auto;display:flex;padding:12px}
-#zoom img{max-width:100%;margin:auto}
-</style>
-</head>
-<body>
-<main>
-<h1>أرشيف العيادة</h1>
-<p id="msg" role="alert"></p>
-<div id="app"></div>
-<input type="file" id="file" accept=".json" hidden>
-</main>
+:root{--main:#0b6170;--bg:#eef3f4;--card:#fff;--ink:#14282e;--line:#c9d8dc;--muted:#566c73;--font:Tahoma,Arial,sans-serif;--size:16px}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:var(--size)/1.6 var(--font)}header{background:var(--main);color:white;padding:14px;position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}main{max-width:1000px;margin:auto;padding:14px}section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}h2,h3{color:var(--main);margin:0 0 12px}button,input,textarea,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;min-height:44px}button{font-weight:bold;cursor:pointer}button.primary{background:var(--main);color:white}button.danger{color:#b33040}header button{color:#0b6170;background:white}label{display:block;margin:9px 0;font-size:.92em}input,textarea,select{display:block;width:100%;margin-top:4px}textarea{resize:vertical}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px}.bar{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}.bar button{flex:1}.patient{display:block;width:100%;text-align:start;margin:8px 0;border-inline-start:5px solid var(--main)}small{color:var(--muted)}.visit{border:1px solid var(--line);padding:12px;margin:10px 0;border-radius:10px;white-space:pre-wrap}.chips{display:flex;flex-wrap:wrap;gap:5px}.chips button{font-size:.85em}summary{cursor:pointer;color:var(--main)}img{max-width:100%;max-height:220px;border-radius:8px}.thumb{width:90px;height:90px;object-fit:cover;margin:4px}#notice{color:#b33040;font-weight:bold}footer{text-align:center;padding:15px;color:var(--muted)}.stat{font-size:1.8em;color:var(--main);font-weight:bold;margin:0}.brand{display:flex;align-items:center;gap:8px}.brand img[hidden]{display:none}.brand img{width:40px;height:40px;object-fit:contain}
+.sync-card{
+background:var(--bg);
+border:1px solid var(--line);
+border-radius:14px;
+padding:16px;
+margin:14px 0;
+box-shadow:0 2px 8px rgba(0,0,0,.05);
+}
+.sync-card h3{
+display:flex;
+align-items:center;
+gap:8px;
+margin-bottom:10px;
+}
+.sync-card p{
+color:var(--muted);
+margin:8px 0;
+}
+.sync-card button{
+width:100%;
+margin-top:10px;
+min-height:48px;
+}
+.sync-card button.primary{
+background:var(--main);
+color:white;
+}
+</style></head><body>
+<header><div class="brand"><img id="logo" hidden><b id="title"></b></div><div class="bar"><button onclick="language('ar')">عربي</button><button onclick="language('en')">EN</button><button onclick="language('ku')">کوردی</button><button onclick="settings()">⚙</button><button onclick="exitClinic()" id="exit"></button></div></header>
+<main><div id="notice" role="alert"></div><div id="app"></div></main><footer id="foot"></footer>
 <script>
-const KEY='clinic-archive-v1',app=document.getElementById('app'),msg=document.getElementById('msg');
-const FIELDS=[['cc','الشكوى'],['exam','الفحص السريري'],['lab','الفحوصات المختبرية'],['final','التشخيص النهائي'],['rx','العلاج']];
-const idb=new Promise((ok,no)=>{const r=indexedDB.open('clinic-images',1);r.onupgradeneeded=()=>r.result.createObjectStore('img');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
-async function store(mode,fn){const d=await idb;return new Promise((ok,no)=>{const t=d.transaction('img',mode),r=fn(t.objectStore('img'));t.oncomplete=()=>ok(r.result);t.onerror=t.onabort=()=>no(t.error)})}
-const putImg=async url=>{const id=Date.now()+'-'+Math.random().toString(36).slice(2);await store('readwrite',o=>o.put(url,id));return id};
-const getImg=id=>store('readonly',o=>o.get(id));
-async function shrink(file){const im=await createImageBitmap(file),k=Math.min(1,1800/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.85)}
-let db=[],locked=false,query='',todayOnly=false;
-try{db=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){locked=true;msg.textContent='تعذرت قراءة البيانات المحفوظة. لن يتم الحفظ حتى لا تُستبدل. افتح الملف في متصفح Chrome أو Edge.'}
-function save(){if(locked)return;try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){msg.textContent='لم يتم الحفظ! صدّر نسخة احتياطية الآن.'}}
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
 const $=id=>document.getElementById(id);
+const words={
+ar:['أرشيف عيادة المسالك البولية','إضافة مريض','مواعيد اليوم','كل المرضى','تصدير نسخة','استيراد نسخة','بحث بالاسم أو الهاتف أو الملف','رقم الملف','الاسم الكامل','العمر أو تاريخ الميلاد','الجنس','ذكر','أنثى','الهاتف','العنوان','الأمراض المزمنة والحساسية','الموعد القادم','حفظ','إلغاء','رجوع','تعديل','حذف','تأكيد الحذف؟','زيارة جديدة','الشكوى','الفحص','التحاليل','التشخيص','العلاج','صور الفحوصات','المراجعة القادمة','سجل الزيارات','تشخيصات جاهزة','أدوية جاهزة','لا توجد نتائج','تم الحفظ','حدث خطأ في الحفظ','أدخل الاسم','رقم الملف مستخدم','النسخة الاحتياطية غير مشفرة؛ احفظها بأمان.','خروج','الإعدادات','اسم العيادة','اسم الطبيب','الاختصاص','هاتف العيادة','عنوان العيادة','لون الواجهة','لون الكتابة','لون الخلفية','حجم الخط','نوع الخط','الوضع الليلي','شعار العيادة','الرئيسية','دخول الطبيب','دخول الاستقبال','تغيير المستخدم','لوحة الطبيب','شاشة الاستقبال','قائمة المرضى والمواعيد','تغيير رمز PIN','الرمز الحالي','الرمز الجديد','تأكيد الرمز','إلغاء الشعار','حفظ الإعدادات'],
+en:['Urology Clinic Archive','Add patient','Today appointments','All patients','Export backup','Import backup','Search name, phone or file','File number','Full name','Age or date of birth','Sex','Male','Female','Phone','Address','Chronic diseases & allergies','Next appointment','Save','Cancel','Back','Edit','Delete','Confirm deletion?','New visit','Complaint','Examination','Lab tests','Diagnosis','Treatment','Investigation images','Follow-up','Visit history','Diagnosis presets','Medication presets','No results','Saved','Save failed','Enter patient name','File number already used','Backup is not encrypted; store securely.','Exit','Settings','Clinic name','Doctor name','Specialty','Clinic phone','Clinic address','Theme color','Text color','Background','Font size','Font family','Dark mode','Clinic logo','Home','Doctor','Reception','Switch user','Doctor dashboard','Reception','Patients and appointments','Change PIN','Current PIN','New PIN','Confirm PIN','Remove logo','Save settings'],
+ku:['ئەرشیفێ کلینیکێ','زێدەکرنا نەخۆشی','ژڤانێن ئەڤرۆ','هەمی نەخۆش','هەناردەکرنا کۆپیا یەدەگ','ئینانا کۆپیا یەدەگ','ل ناڤی یان ژمارێ بگەڕە','ژمارا فایلێ','ناڤێ تەمام','ژی یان رێکەفتا ژدایکبوونێ','رەگەز','نێر','مێ','تەلەفۆن','ناڤونیشان','نەخۆشی و حەساسی','ژڤانێ بهێت','پاراستن','هەلوەشاندن','زڤرین','گۆهۆرین','ژێبرن','پشتراستکرنا ژێبرنێ؟','سەرەدانەکا نوی','سکاڵا','پشکنین','تاقیگەه','دەستنیشانکرن','چارەسەری','وێنە','سەرەدانا بهێت','تۆمارا سەرەدانان','دەستنیشانکرن','دەرمان','ئەنجام نینن','هاتە پاراستن','خەلەتی','ناڤی بنڤیسە','ژمارە هاتیە بکارئینان','کۆپیا یەدەگ نە نهێنیکرییە.','دەرکەفتن','ڕێکخستن','ناڤێ کلینیکێ','ناڤێ پزیشکی','پسپۆری','تەلەفۆن','ناڤونیشان','ڕەنگ','ڕەنگێ نڤیسینێ','پاشبنەما','گەورەییا نڤیسینێ','جۆرێ نڤیسینێ','شەڤ','لۆگۆ','سەرەکی','پزیشک','پێشوازی','گۆهۆرینا بەکارهێنەری','پەڕەیا پزیشکی','پێشوازی','لیستا نەخۆشان','گۆهۆرینا PIN','PIN','PIN نوی','پشتراستکرن','ژێبرنا لۆگۆ','پاراستنا ڕێکخستنان']};
+let lang='ar',db=[],locked=false,screen='mode',selected=null,range='all',q='',mode='doctor';
+const T=i=>words[lang][i]??words.ar[i]??'';
+const X={"lock_m": ["القفل بعد عدم اللمس (دقيقة)", "Lock after no touch (minutes)", "قفلکرن پشتی دەستلێنەدانێ (خولەک)"], "grace_m": ["العودة دون رمز خلال (دقيقة)", "Return without PIN within (minutes)", "زڤرین بێ PIN د ماوێ (خولەک)"], "role_t": ["إعداد دور الجهاز", "Device role", "ڕۆلێ ئامیری"], "role_q": ["اختر وظيفة هذا الجهاز:", "Choose what this device does:", "کارێ ڤی ئامیری هەلبژێرە:"], "role_d": ["جهاز الطبيب", "Doctor device", "ئامیرێ پزیشکی"], "role_r": ["جهاز الاستقبال", "Reception device", "ئامیرێ پێشوازیێ"], "role_ok": ["هل تريد اعتماد هذا الدور لهذا الجهاز؟", "Use this role on this device?", "تە دڤێت ئەڤ ڕۆلە بۆ ڤی ئامیری بیت؟"], "fail": ["تعذر تنفيذ العملية", "Operation failed", "کار سەرنەگرت"], "sync_d": ["مزامنة جهاز الاستقبال", "Reception sync", "هەڤدەمکرنا پێشوازیێ"], "ip_d": ["عنوان جهاز الطبيب (IP)", "Doctor device IP", "ناڤونیشانێ IP یێ پزیشکی"], "na": ["غير متاح", "Unavailable", "بەردەست نینە"], "code": ["رمز الاقتران (16 رقماً)", "Pairing code (16 digits)", "کۆدێ گرێدانێ (16 ژمارە)"], "auto": ["المزامنة التلقائية عبر Wi-Fi", "Automatic Wi-Fi sync", "هەڤدەمکرنا ئۆتۆماتیک ب Wi-Fi"], "same": ["الجهازان على نفس شبكة Wi-Fi وتطبيق الطبيب ظاهر.", "Both devices on the same Wi-Fi, doctor app on screen.", "هەردوو ئامیر ل سەر ئێک Wi-Fi و ئەپا پزیشکی ڤەکری بیت."], "saved_code": ["الرمز محفوظ", "Code saved", "کۆد پاراستییە"], "waiting": ["بانتظار الإرسال", "Waiting to send", "چاڤەڕێی فرێکرنێ"], "pair_save": ["حفظ الاقتران", "Save pairing", "گرێدانێ بپارێزە"], "pair_ok": ["تم الحفظ. سيُرسل المرضى تلقائياً.", "Saved. Patients will be sent automatically.", "هاتە پاراستن. نەخۆش دێ ب خوە هێنە فرێکرن."], "pair_bad": ["تحقق من عنوان IP والرمز.", "Check the IP and code.", "IP و کۆدی پشتڕاست بکە."], "sent": ["✓ تم الإرسال", "✓ Sent", "✓ هاتە فرێکرن"], "pin_bad": ["الرمز غير صحيح، أو انتظر 30 ثانية.", "Wrong PIN, or wait 30 seconds.", "PIN خەلەتە، یان 30 چرکە بمینە."], "arrived": ["وصل مريض جديد", "New patient arrived", "نەخۆشەکێ نوی هات"], "exit_q": ["هل تريد الخروج من التطبيق؟", "Exit application?", "تە دڤێت ژ ئەپێ دەرکەڤی؟"], "bk_q": ["سيتم حفظ نسخة مشفرة. اختر Google Drive. هل توافق؟", "An encrypted copy will be saved. Choose Google Drive. Continue?", "دێ کۆپیەکا نهێنی هێتە پاراستن. Google Drive هەلبژێرە. بەردەوام بم؟"], "rs_q": ["هل توافق على استعادة النسخة ودمجها؟ عدد المرضى:", "Restore and merge this backup? Patients:", "کۆپیێ بزڤرینم و تێکەل بکەم؟ ژمارا نەخۆشان:"], "bk_due": ["لم تأخذ نسخة احتياطية منذ أكثر من أسبوع.", "No backup for over a week.", "زێدەتر ژ حەفتیەکێ تە کۆپیا یەدەگ نەگرتیە."], "tomorrow": ["مواعيد الغد", "Tomorrow", "ژڤانێن سوباهی"], "week": ["مواعيد الأسبوع", "Next 7 days", "ژڤانێن حەفتیێ"], "trash": ["سلة المحذوفات", "Trash", "سەلکا ژێبریان"], "to_trash": ["نقل المريض إلى سلة المحذوفات؟", "Move patient to trash?", "نەخۆشی ببەمە سەلکا ژێبریان؟"], "restore": ["استعادة", "Restore", "زڤراندن"], "purge": ["حذف نهائي", "Delete forever", "ژێبرنا دوماهیێ"], "purge_q": ["حذف نهائي لا يمكن التراجع عنه. متأكد؟", "This cannot be undone. Sure?", "ئەڤە ناهێتە زڤراندن. تو پشتڕاستی؟"], "edit_v": ["تعديل الزيارة", "Edit visit", "گوهۆرینا سەرەدانێ"], "print": ["طباعة الوصفة / PDF", "Print prescription / PDF", "چاپکرنا ڕەچەتێ / PDF"], "rm_img": ["حذف الصورة؟", "Remove image?", "وێنەی ژێببەم؟"]};
+const L=k=>X[k][lang==='en'?1:lang==='ku'?2:0];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const date=()=>{let d=new Date();return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10)};
+let prefs={};try{prefs=JSON.parse(localStorage.getItem('clinicAppearance')||'{}')||{}}catch(e){}
+function notice(s){$('notice').textContent=s}
+let rev=0;
+function refresh(){let r=Clinic.revision(),s=Clinic.load();if(s==='ERROR')return false;let a=JSON.parse(s);if(!Array.isArray(a))throw Error();db=a;rev=r;return true}
+try{if(!refresh())throw Error()}catch(e){locked=true;db=[]}
+// Every change is applied to the latest stored records, so a sync can never be overwritten.
+function commit(change){try{if(!locked)for(let i=0;i<5;i++){if(!refresh())break;let next=change(db);if(Clinic.save(JSON.stringify(next),rev)){db=next;rev=Clinic.revision();notice(T(35));return true}}}catch(e){}notice(T(36));return false}
+const active=()=>db.filter(p=>!p.deleted);
+const day=n=>{let d=new Date();d.setDate(d.getDate()+n);return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10)};
+const inRange=p=>range==='all'||(range==='today'&&p.next===day(0))||(range==='tomorrow'&&p.next===day(1))||(range==='week'&&p.next>=day(0)&&p.next<=day(6));
+const rangeName=r=>({all:T(3),today:T(2),tomorrow:L('tomorrow'),week:L('week')})[r];
+window.dataChanged=added=>{try{if(locked||!refresh())return}catch(e){return}
+ if(screen==='home'){$('statAll').textContent=active().length;$('statToday').textContent=active().filter(p=>p.next===date()).length;showSearch($('doctorSearch').value)}
+ else if(screen==='list')rows();
+ else if(screen==='reception')$('pendingCount').textContent=pendingCount();
+ else if(screen==='receptionList')receptionList();
+ if(added)notice(L('arrived')+' ('+added+')')};
+window.syncStatus=s=>{let e=$('syncStatus');if(e)e.textContent=s};
+function appearance(){let r=document.documentElement;let dark=!!prefs.dark;let vars={'--main':prefs.main||'#0b6170','--bg':prefs.bg||(dark?'#0c171b':'#eef3f4'),'--card':dark?'#15252b':'#ffffff','--ink':prefs.ink||(dark?'#e7f1f3':'#14282e'),'--line':dark?'#284149':'#c9d8dc','--muted':dark?'#9db5bc':'#566c73','--size':(prefs.size||16)+'px','--font':prefs.font||'Tahoma,Arial,sans-serif'};for(let k in vars)r.style.setProperty(k,vars[k]);$('title').textContent=prefs.name||T(0);$('exit').textContent=T(40);$('foot').textContent=prefs.doctor||T(0);$('logo').hidden=!prefs.logo;try{Clinic.setStyle(vars['--main'],prefs.ink||'',Number(prefs.size)||16)}catch(e){}if(prefs.logo)$('logo').src=prefs.logo;else $('logo').removeAttribute('src')}
+function language(l){lang=l;document.documentElement.lang=l;document.documentElement.dir=l==='en'?'ltr':'rtl';appearance();if(screen==='view')view(selected);else if(screen==='form')patientForm(selected);else if(screen==='list')list();else if(screen==='home')doctorHome();else if(screen==='reception')receptionHome();else if(screen==='receptionForm')receptionForm();else if(screen==='receptionList')receptionList();else if(screen==='settings')settings();else if(screen==='trash')trash();else if(screen==='switch')switchUser();else chooseMode();if(locked)notice(T(36))}
+function exitClinic(){if(confirm(L('exit_q'))){try{Clinic.exitApp()}catch(e){notice('Exit unavailable')}}}
+function settings(){screen='settings';$('app').innerHTML=`<section><h2>⚙ ${T(41)}</h2>${[[42,'name'],[43,'doctor'],[44,'specialty'],[45,'phone'],[46,'address']].map(([n,k])=>`<label>${T(n)}<input id="s_${k}" value="${esc(prefs[k]||'')}"></label>`).join('')}
+<div class="grid">${[[47,'main','#0b6170'],[48,'ink','#14282e'],[49,'bg','#eef3f4']].map(([n,k,v])=>`<label>${T(n)}<input type="color" id="s_${k}" value="${esc(prefs[k]||v)}"></label>`).join('')}</div>
+<label>${T(50)}<input id="s_size" type="number" min="12" max="28" value="${Number(prefs.size)||16}"></label><label>${T(51)}<select id="s_font">${['Tahoma,Arial,sans-serif','Arial,sans-serif','Georgia,serif','monospace'].map(f=>`<option ${prefs.font===f?'selected':''}>${f}</option>`).join('')}</select></label>
+<label><input id="s_dark" type="checkbox" ${prefs.dark?'checked':''} style="width:auto"> ${T(52)}</label><label>${T(53)}<input id="s_logo" type="file" accept="image/png,image/jpeg,image/webp"></label>
+${[['s_lock','lock_m',[1,5,15,30,60],Clinic.lockMinutes()],['s_grace','grace_m',[0,1,2,5,10],Clinic.graceMinutes()]].map(([id,k,list,cur])=>`<label>${L(k)}<select id="${id}">${list.map(n=>`<option value="${n}" ${n===cur?'selected':''}>${n}</option>`).join('')}</select></label>`).join('')}
+<div class="bar"><button onclick="removeLogo()">${T(65)}</button><button class="primary" onclick="saveSettings()">${T(66)}</button><button onclick="chooseMode()">${T(19)}</button></div></section>`}
+function removeLogo(){let p={...prefs};delete p.logo;try{localStorage.setItem('clinicAppearance',JSON.stringify(p));prefs=p;appearance();settings()}catch(e){notice(T(36))}}
+async function saveSettings(){let p={...prefs};for(let k of ['name','doctor','specialty','phone','address','main','ink','bg','font'])p[k]=$('s_'+k).value;p.size=Math.min(28,Math.max(12,Number($('s_size').value)||16));p.dark=$('s_dark').checked;if(p.ink==='#14282e')delete p.ink;if(p.bg==='#eef3f4')delete p.bg;try{let f=$('s_logo').files[0];if(f)p.logo=await imageData(f);localStorage.setItem('clinicAppearance',JSON.stringify(p));prefs=p;appearance();if(!Clinic.setLockTimes(Number($('s_lock').value),Number($('s_grace').value)))throw Error();notice(T(35));chooseMode()}catch(e){notice(T(36))}}
 
-function list(){
-app.innerHTML=`<div class="bar"><button class="primary" id="add">إضافة مريض</button><button id="today">${todayOnly?'كل المرضى':'مواعيد اليوم'}</button><button id="exp">تصدير نسخة احتياطية</button><button id="imp">استيراد نسخة</button></div>
-<input id="q" placeholder="ابحث بالاسم أو الهاتف أو رقم الملف" value="${esc(query)}"><h2 id="count"></h2><div id="rows"></div>`;
-$('add').onclick=()=>form();
-$('today').onclick=()=>{todayOnly=!todayOnly;list()};
-$('exp').onclick=async()=>{try{const out=structuredClone(db);for(const p of out)for(const v of p.visits){v.images=[];for(const i of v.imgs||[]){const u=await getImg(i);if(u)v.images.push(u)}delete v.imgs}
-const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(out)],{type:'application/json'}));a.download='clinic-backup-'+today()+'.json';a.click()}catch(e){msg.textContent='فشل تصدير النسخة الاحتياطية.'}};
-$('imp').onclick=()=>$('file').click();
-$('q').oninput=e=>{query=e.target.value;rows()};
-rows();
+function chooseMode(){
+ let role='';
+ try{role=Clinic.deviceRole()||''}catch(e){}
+ if(role==='doctor'){mode='doctor';doctorHome();return}
+ if(role==='reception'){mode='reception';receptionHome();return}
+ screen='mode';
+ $('app').innerHTML=`
+ <section>
+ <h2>${L('role_t')}</h2>
+ <p>${L('role_q')}</p>
+ <div class="bar">
+ <button class="primary" onclick="setDeviceRole('doctor')">${L('role_d')}</button>
+ <button onclick="setDeviceRole('reception')">${L('role_r')}</button>
+ </div>
+ </section>`;
 }
-function rows(){
-const q=query.trim().toLowerCase();
-const found=db.filter(p=>(!todayOnly||p.next===today())&&(p.name+' '+p.phone+' '+p.no).toLowerCase().includes(q));
-$('count').textContent='عدد المرضى: '+found.length;
-$('rows').innerHTML=found.map(p=>`<button class="row" data-id="${esc(p.id)}"><b>${esc(p.name)}</b><small>ملف ${esc(p.no)}، ${esc(p.phone)}</small></button>`).join('')||'<p>لا توجد نتائج. أضف مريضاً أو غيّر البحث.</p>';
-$('rows').querySelectorAll('.row').forEach(b=>b.onclick=()=>view(b.dataset.id));
+function setDeviceRole(role){
+ if(!confirm(L('role_ok')))return;
+ try{
+  if(Clinic.setInitialRole(role)){chooseMode()}
+  else notice(L('fail'));
+ }catch(e){notice(L('fail'))}
 }
-function form(p){
-const old=p||{no:Math.max(0,...db.map(x=>+x.no||0))+1};
-const f=(k,t,type='text')=>`<label>${t}<input id="f_${k}" type="${type}" value="${esc(old[k])}"></label>`;
-app.innerHTML=f('no','رقم الملف','number')+f('name','الاسم الكامل')+f('birth','تاريخ الميلاد','date')+
-`<label>الجنس<select id="f_sex"><option>ذكر</option><option>أنثى</option></select></label>`+
-f('phone','الهاتف','tel')+f('address','العنوان')+f('history','الأمراض المزمنة والحساسية')+f('next','الموعد القادم','date')+
-`<div class="bar"><button class="primary" id="ok">حفظ المريض</button><button id="back">إلغاء</button></div>`;
-$('f_sex').value=old.sex||'ذكر';
-$('back').onclick=()=>p?view(p.id):list();
-$('ok').onclick=()=>{
-const n={id:p?p.id:String(Date.now()),visits:p?p.visits:[]};
-['no','name','birth','sex','phone','address','history','next'].forEach(k=>n[k]=$('f_'+k).value.trim());
-if(!n.name){msg.textContent='اكتب اسم المريض.';return}
-if(db.some(x=>x.id!==n.id&&x.no===n.no)){msg.textContent='رقم الملف مستخدم لمريض آخر.';return}
-msg.textContent='';
-p?db[db.findIndex(x=>x.id===p.id)]=n:db.unshift(n);
-save();view(n.id);
-};
+
+
+function doctorHome(){
+screen='home';
+selected=null;
+let a=active().filter(p=>p.next===date());
+let due=db.length&&Date.now()-Number(Clinic.lastBackup())>7*864e5;
+let ip='';
+try{ip=Clinic.localIpAddress()||''}catch(e){}
+
+$('app').innerHTML=`
+<section>
+<h2>${T(58)}</h2>
+${due?`<p style="color:#b33040">⚠ ${L('bk_due')}</p>`:''}
+<div class="grid">
+<section>${T(3)}<p class="stat" id="statAll">${active().length}</p></section>
+<section>${T(2)}<p class="stat" id="statToday">${a.length}</p></section>
+</div>
+<div class="bar">
+<button class="primary" onclick="patientForm()">${T(1)}</button>
+${['today','tomorrow','week','all'].map(r=>`<button onclick="range='${r}';q='';list()">${rangeName(r)}</button>`).join('')}
+<button onclick="trash()">${L('trash')}</button>
+</div>
+<label>${T(6)}<input id="doctorSearch"></label>
+<div id="doctorResults"></div>
+</section>
+
+<section>
+<h2>${L('sync_d')}</h2>
+<p>${L('ip_d')}</p><p class="stat" dir="ltr">${ip||L('na')}</p>
+<p>${L('code')}</p><p class="stat" dir="ltr">${Clinic.doctorPairCode()}</p>
+</section>
+
+<section>
+<h2>${T(4)}</h2>
+<div class="bar">
+<button onclick="backup()">${T(4)} · Google Drive</button>
+<button onclick="Clinic.importBackup()">${T(5)} · Google Drive</button>
+</div>
+</section>
+
+<section>
+<h2>${T(60)}</h2>
+<label>${T(61)}<input id="oldPin" type="password" inputmode="numeric"></label>
+<label>${T(62)}<input id="newPin" type="password" inputmode="numeric"></label>
+<label>${T(63)}<input id="confirmPin" type="password" inputmode="numeric"></label>
+<button onclick="changePin()">${T(60)}</button>
+</section>
+<button onclick="switchUser()">${T(57)}</button>`;
+
+$('doctorSearch').oninput=e=>showSearch(e.target.value);
+showSearch('');
 }
-function view(id){
-const p=db.find(x=>x.id===id);
-app.innerHTML=`<div class="bar"><button id="back">رجوع</button><button id="edit">تعديل</button><button class="danger" id="del">حذف</button></div>
-<h2>${esc(p.name)}</h2>
-<p>ملف ${esc(p.no)}، ${esc(p.sex)}، الميلاد: ${esc(p.birth)||'غير مسجل'}<br>الهاتف: ${esc(p.phone)}<br>العنوان: ${esc(p.address)}<br><b class="danger">أمراض وحساسية: ${esc(p.history)||'غير مسجلة'}</b><br>الموعد القادم: ${esc(p.next)||'لا يوجد'}</p>
-<h2>زيارة جديدة</h2>
-${FIELDS.map(([k,t])=>`<label>${t}<textarea id="v_${k}" rows="2"></textarea></label>${k==='lab'?'<label>صور الفحوصات<input type="file" id="v_imgs" accept="image/*" multiple></label>':''}`).join('')}
-<label>المراجعة القادمة<input type="date" id="v_next"></label>
-<button class="primary" id="addv">حفظ الزيارة</button>
-<h2>سجل الزيارات</h2>${p.visits.map(v=>`<div class="visit"><b>${esc(v.date)}</b>${[...FIELDS,['next','المراجعة القادمة']].filter(([k])=>v[k]).map(([k,t])=>`<small>${t}</small>${esc(v[k])}`).join('')}${v.dx?`<small>الشكوى والتشخيص</small>${esc(v.dx)}`:''}<div class="bar">${(v.imgs||[]).map(i=>`<img class="thumb" data-img="${esc(i)}" alt="صورة فحص">`).join('')}</div></div>`).join('')||'<p>لا توجد زيارات بعد.</p>'}`;
-$('back').onclick=()=>{msg.textContent='';list()};
-$('edit').onclick=()=>form(p);
-let armed=false;
-$('del').onclick=e=>{if(!armed){armed=true;e.target.textContent='اضغط مرة ثانية لتأكيد الحذف';return}p.visits.flatMap(v=>v.imgs||[]).forEach(i=>store('readwrite',o=>o.delete(i)).catch(()=>{}));db=db.filter(x=>x.id!==id);save();list()};
-app.querySelectorAll('.thumb').forEach(async el=>{try{const u=await getImg(el.dataset.img);if(!u){el.alt='الصورة غير موجودة';return}el.src=u;el.onclick=()=>{const o=document.createElement('div');o.id='zoom';const big=new Image();big.src=u;o.append(big);o.onclick=()=>o.remove();document.body.append(o)}}catch(e){el.alt='تعذر عرض الصورة'}});
-$('addv').onclick=async()=>{const btn=$('addv'),files=[...$('v_imgs').files];const v={date:today()};[...FIELDS,['next']].forEach(([k])=>v[k]=$('v_'+k).value.trim());
-if(!files.length&&![...FIELDS,['next']].some(([k])=>v[k])){msg.textContent='املأ حقلاً واحداً على الأقل.';return}
-btn.disabled=true;
-try{v.imgs=[];for(const f of files)v.imgs.push(await putImg(await shrink(f)))}
-catch(e){msg.textContent='تعذر حفظ الصورة، ولم تُحفظ الزيارة. استخدم صورة JPG أو PNG.';btn.disabled=false;return}
-msg.textContent='';p.visits.unshift(v);if(v.next)p.next=v.next;save();view(id)};
+
+function showSearch(q){let a=active().filter(p=>[p.name,p.no,p.phone].join(' ').toLowerCase().includes(q.toLowerCase()));$('doctorResults').innerHTML=patientRows(a)}
+function changePin(){let a=$('oldPin').value,b=$('newPin').value;if(!/^\d{6}$/.test(a)||!/^\d{6}$/.test(b)||b!==$('confirmPin').value||a===b){notice(lang==='en'?'Check PINs (6 digits).':'تحقق من الرموز (6 أرقام).');return}try{notice(Clinic.changePin(a,b)?T(35):T(36));$('oldPin').value=$('newPin').value=$('confirmPin').value=''}catch(e){notice(T(36))}}
+
+function receptionHome(){
+screen='reception';
+let ip=Clinic.syncIp();
+$('app').innerHTML=`
+<section>
+<h2>${T(59)}</h2>
+<div class="bar">
+<button class="primary" onclick="receptionForm()">${T(1)}</button>
+<button onclick="receptionList()">${T(59)} · ${T(3)}</button>
+<button onclick="switchUser()">${T(57)}</button>
+</div>
+</section>
+<section>
+<h2>${L('auto')}</h2>
+<p>${L('same')}</p>
+<label>${L('ip_d')}<input id="doctorIp" dir="ltr" inputmode="decimal" value="${esc(ip)}" placeholder="192.168.1.105"></label>
+<label>${L('code')}<input id="pairCode" dir="ltr" inputmode="numeric" maxlength="16" placeholder="${ip?L('saved_code'):''}"></label>
+<p>${L('waiting')}: <b id="pendingCount">${pendingCount()}</b></p>
+<p id="syncStatus" role="status">${esc(Clinic.syncState())}</p>
+<button class="primary" onclick="saveSync()">${L('pair_save')}</button>
+</section>`;
 }
-$('file').onchange=async e=>{
-try{
-const data=JSON.parse(await e.target.files[0].text());
-if(!Array.isArray(data)||!data.every(p=>p.id&&p.name&&Array.isArray(p.visits)))throw 0;
-const ids=new Set(db.map(p=>p.id));
-const added=data.filter(p=>!ids.has(p.id));
-for(const p of added)for(const v of p.visits){if(v.images){v.imgs=[];for(const u of v.images)v.imgs.push(await putImg(u));delete v.images}}
-db=db.concat(added);save();list();
-msg.textContent='تمت إضافة '+added.length+' مريض من النسخة.';
-}catch(err){msg.textContent='الملف ليس نسخة احتياطية صالحة.'}
-e.target.value='';
-};
-list();
-if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{msg.textContent='تعذر تفعيل العمل بدون إنترنت.'});
-</script>
-</body>
-</html>
+const pendingCount=()=>db.filter(p=>!Clinic.isPatientSynced(p.id)).length;
+function saveSync(){
+ let ip=$('doctorIp').value.trim(),code=$('pairCode').value.trim();
+ if(Clinic.setSyncConfig(ip,code)){notice(L('pair_ok'));$('pairCode').value=''}
+ else notice(L('pair_bad'));
+}
+function switchUser(){
+ screen='switch';
+ $('app').innerHTML=`<section><h2>${T(57)}</h2><p>${T(mode==='doctor'?56:55)}</p><label>PIN<input id="switchPin" type="password" inputmode="numeric" maxlength="6"></label><div class="bar"><button class="primary" onclick="doSwitch()">${T(57)}</button><button onclick="chooseMode()">${T(19)}</button></div></section>`;
+}
+function doSwitch(){
+ if(Clinic.changeDeviceRole($('switchPin').value,mode==='doctor'?'reception':'doctor')){notice('');chooseMode()}
+ else notice(L('pin_bad'));
+}
+function receptionForm(){screen='receptionForm';$('app').innerHTML=`<section><h2>${T(1)}</h2>${field(8,'r_name')}${field(9,'r_birth')}${field(13,'r_phone','','tel')}${field(14,'r_address')}${field(16,'r_next','','date')}<div class="bar"><button class="primary" onclick="receptionSave()">${T(17)}</button><button onclick="receptionHome()">${T(19)}</button></div></section>`}
+const nextNo=(list=db)=>String(Math.max(0,...list.map(p=>Number(p.no)||0))+1);
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+function receptionSave(){let name=$('r_name').value.trim();if(!name){notice(T(37));return}let p={id:newId(),name,birth:$('r_birth').value,phone:$('r_phone').value,address:$('r_address').value,next:$('r_next').value,sex:'M',history:'',visits:[]};if(commit(d=>[{...p,no:nextNo(d)},...d])){Clinic.syncNow();receptionList()}}
+function receptionEdit(id){
+ let p=db.find(x=>x.id===id);
+ if(!p)return;
+
+ screen='receptionEdit';
+ selected=id;
+
+ $('app').innerHTML=`
+ <section>
+ <h2>${T(20)}</h2>
+ ${field(8,'r_name',p.name)}
+ ${field(9,'r_birth',p.birth)}
+ ${field(13,'r_phone',p.phone,'tel')}
+ ${field(14,'r_address',p.address)}
+ ${field(16,'r_next',p.next,'date')}
+ <div class="bar">
+ <button class="primary"
+ onclick="receptionUpdate()">${T(17)}</button>
+ <button onclick="receptionList()">${T(19)}</button>
+ </div>
+ </section>`;
+}
+
+function receptionUpdate(){
+ let name=$('r_name').value.trim();
+ if(!name){notice(T(37));return}
+
+ let change=d=>d.map(p=>p.id===selected?{
+ ...p,
+ name,
+ birth:$('r_birth').value,
+ phone:$('r_phone').value,
+ address:$('r_address').value,
+ next:$('r_next').value
+ }:p);
+
+ if(commit(change)){Clinic.markPatientPending(selected);Clinic.syncNow();receptionList();}
+}
+ function receptionList(){
+ screen='receptionList';
+ $('app').innerHTML=`
+ <section>
+ <h2>${T(59)}</h2>
+ <div class="bar">
+ <button onclick="receptionForm()">${T(1)}</button>
+ <button onclick="receptionHome()">${T(19)}</button>
+ </div>
+ ${db.map(p=>`
+ <div class="visit">
+ <b>${esc(p.name)}</b>
+ <p>${T(7)}: ${esc(p.no)}</p>
+ <p>${T(13)}: ${esc(p.phone)}</p>
+ <p>${T(16)}: ${esc(p.next)}</p>
+ <p style="font-weight:bold;color:${Clinic.isPatientSynced(p.id)?'#16834a':'#b7791f'}">
+ ${Clinic.isPatientSynced(p.id)?L('sent'):'⏳ '+L('waiting')}
+ </p>
+ <button onclick="receptionEdit('${esc(p.id)}')">
+ ${T(20)}
+ </button>
+ </div>`).join('')||T(34)}
+ </section>`;
+}
+function patientRows(a){return a.map(p=>`<button class="patient" onclick="view('${esc(p.id)}')">${esc(p.name)}<br><small>${esc(p.no)} · ${esc(p.phone)} · ${esc(p.next)}</small></button>`).join('')||T(34)}
+function list(){screen='list';selected=null;$('app').innerHTML=`<div class="bar"><button onclick="doctorHome()">${T(54)}</button><button class="primary" onclick="patientForm()">${T(1)}</button></div><div class="bar">${['today','tomorrow','week','all'].map(r=>`<button class="${r===range?'primary':''}" onclick="range='${r}';list()">${rangeName(r)}</button>`).join('')}</div><section><h2>${rangeName(range)}</h2><input id="search" placeholder="${T(6)}" value="${esc(q)}"><div id="rows"></div></section>`;$('search').oninput=e=>{q=e.target.value;rows()};rows()}
+function rows(){let a=active().filter(p=>inRange(p)&&[p.name,p.no,p.phone].join(' ').toLowerCase().includes(q.toLowerCase()));if(range!=='all')a.sort((x,y)=>String(x.next).localeCompare(String(y.next)));$('rows').innerHTML=patientRows(a)}
+function trash(){screen='trash';$('app').innerHTML=`<div class="bar"><button onclick="doctorHome()">${T(54)}</button></div><section><h2>${L('trash')}</h2>${db.filter(p=>p.deleted).map(p=>`<div class="visit"><b>${esc(p.name)}</b> · ${esc(p.no)}<div class="bar"><button onclick="restorePatient('${esc(p.id)}')">${L('restore')}</button><button class="danger" onclick="purge('${esc(p.id)}')">${L('purge')}</button></div></div>`).join('')||T(34)}</section>`}
+function restorePatient(id){if(commit(d=>d.map(p=>{if(p.id!==id)return p;let c={...p};delete c.deleted;return c})))trash()}
+function purge(id){if(confirm(L('purge_q'))&&commit(d=>d.filter(p=>p.id!==id)))trash()}
+function field(n,id,val='',type='text'){return `<label>${T(n)}<input id="${id}" type="${type}" value="${esc(val)}"></label>`}
+let suggestedNo='';
+function patientForm(id){let p=db.find(x=>x.id===id)||{no:nextNo(),sex:'M'};screen='form';selected=id||null;suggestedNo=String(p.no);$('app').innerHTML=`<section><h2>${T(id?20:1)}</h2><div class="grid">${field(7,'no',p.no,'number')}${field(8,'name',p.name)}${field(9,'birth',p.birth)}<label>${T(10)}<select id="sex"><option value="M" ${p.sex==='M'?'selected':''}>${T(11)}</option><option value="F" ${p.sex==='F'?'selected':''}>${T(12)}</option></select></label>${field(13,'phone',p.phone,'tel')}${field(16,'next',p.next,'date')}</div>${field(14,'address',p.address)}${field(15,'history',p.history)}<div class="bar"><button class="primary" onclick="savePatient()">${T(17)}</button><button onclick="selected?view(selected):doctorHome()">${T(18)}</button></div></section>`}
+function savePatient(){refresh();let old=db.find(p=>p.id===selected),p={id:old?old.id:newId(),visits:old?old.visits:[]};for(let k of ['no','name','birth','sex','phone','next','address','history'])p[k]=$(k).value.trim();if(!p.name){notice(T(37));return}if(!old&&p.no===suggestedNo&&db.some(x=>String(x.no)===p.no))p.no=nextNo();if(db.some(x=>x.id!==p.id&&String(x.no)===p.no)){notice(T(38));return}if(commit(d=>old?d.map(x=>x.id===p.id?p:x):[p,...d]))view(p.id)}
+const dx=['BPH','Renal stone','Ureteric stone','Bladder stone','UTI','Prostatitis','OAB','Hematuria','ED','Male infertility','Varicocele','Hydrocele','Urethral stricture','Hydronephrosis'];
+const rx=['Tamsulosin','Finasteride','Dutasteride','Silodosin','Alfuzosin','Tadalafil','Solifenacin','Mirabegron','Potassium citrate','Allopurinol','Clomiphene citrate','Letrozole'];
+const uroFields=[['psa','PSA'],['creatinine','Creatinine'],['egfr','eGFR'],['urea','Urea'],['prostateVolume','Prostate volume (ml)'],['pvr','PVR (ml)'],['ipss','IPSS'],['urineAnalysis','Urine analysis'],['urineCulture','Urine culture'],['stoneSize','Stone size (mm)'],['stoneLocation','Stone location'],['laterality','Side'],['hydronephrosis','Hydronephrosis'],['ultrasound','Ultrasound KUB'],['ctKUB','CT KUB']];
+function presets(n,arr,target){return `<details><summary>${T(n)}</summary><div class="chips">${arr.map(s=>`<button type="button" onclick="insertPreset('${target}','${esc(s)}')">${esc(s)}</button>`).join('')}</div></details>`}
+function insertPreset(id,s){let e=$(id);if(e&&!e.value.split('\n').includes('• '+s))e.value+=(e.value?'\n':'')+'• '+s}
+let editing=null,keptImages=[];
+const vkey=v=>v.vid||JSON.stringify({...v,images:undefined});
+function view(id){let p=db.find(x=>x.id===id);editing=null;keptImages=[];if(!p||p.deleted){doctorHome();return}screen='view';selected=id;
+$('app').innerHTML=`<div class="bar"><button onclick="doctorHome()">${T(54)}</button><button onclick="patientForm(selected)">${T(20)}</button><button class="danger" onclick="removePatient()">${T(21)}</button></div>
+<section><h2>${esc(p.name)} · ${esc(p.no)}</h2>${[[9,p.birth],[10,p.sex==='F'?T(12):T(11)],[13,p.phone],[14,p.address],[15,p.history],[16,p.next]].map(([n,v])=>`<p><small>${T(n)}</small><br>${esc(v||'—')}</p>`).join('')}</section>
+<section><h2 id="visitTitle">${T(23)}</h2><div id="kept"></div>${[24,25,26,27,28].map(n=>`<label>${T(n)}<textarea id="v${n}" rows="2"></textarea></label>${n===26?`<label>${T(29)}<input id="images" type="file" accept="image/*" multiple></label>`:''}${n===27?presets(32,dx,'v27'):''}${n===28?presets(33,rx,'v28'):''}`).join('')}
+<h3>Urology</h3><div class="grid">${uroFields.map(([k,l])=>`<label>${l}<input id="uro_${k}"></label>`).join('')}</div>
+<h3>Operative / Procedure Record</h3><label>Procedure<select id="op_procedure"><option value="">—</option>${['RIRS','URS','PCNL','ESWL','TURP','HoLEP','TURBT','Cystoscopy','DJ stent insertion','DJ stent removal','Orchiopexy','Hydrocelectomy','Varicocelectomy','Urethrotomy','Other'].map(s=>`<option>${s}</option>`).join('')}</select></label>
+<div class="grid"><label>Procedure date<input id="op_date" type="date"></label><label>Side<select id="op_side"><option value="">—</option><option>Right</option><option>Left</option><option>Bilateral</option><option>Not applicable</option></select></label><label>Anesthesia<input id="op_anesthesia"></label><label>Surgeon<input id="op_surgeon"></label></div>
+<label>Operative findings<textarea id="op_findings"></textarea></label><label>Procedure details<textarea id="op_details"></textarea></label><label>Complications / Notes<textarea id="op_complications"></textarea></label>
+${field(30,'follow','','date')}<button class="primary" style="width:100%" id="saveVisit" onclick="addVisit()">${T(17)}</button></section>
+<section><h2>${T(31)}</h2>${(p.visits||[]).map((v,i)=>`<div class="visit"><b>${esc(v.date)}</b>${[24,25,26,27,28,30].map(n=>v[n]?`<p><small>${T(n)}</small><br>${esc(v[n])}</p>`:'').join('')}${Object.entries(v.urology||{}).filter(([k,val])=>val).map(([k,val])=>`<p><small>${esc(k)}</small><br>${esc(val)}</p>`).join('')}${Object.entries(v.procedure||{}).filter(([k,val])=>val).map(([k,val])=>`<p><small>${esc(k)}</small><br>${esc(val)}</p>`).join('')}${(v.images||[]).filter(isImg).map(u=>`<img class="thumb" data-ref="${esc(u)}" onclick="zoom(this.src)">`).join('')}<div class="bar"><button onclick="editVisit(${i})">${L('edit_v')}</button><button onclick="printVisit(${i})">${L('print')}</button></div></div>`).join('')||T(34)}</section>`;showImages()}
+const isImg=u=>typeof u==='string'&&(/^img:[a-f0-9]{64}$/.test(u)||/^data:image\/(jpeg|png|webp);base64,/.test(u));
+function showImages(){document.querySelectorAll('img[data-ref]').forEach(e=>{let r=e.dataset.ref;e.src=r.startsWith('img:')?Clinic.image(r):r})}
+function showKept(){$('kept').innerHTML=keptImages.map((u,i)=>`<img class="thumb" data-ref="${esc(u)}" onclick="if(confirm(L('rm_img'))){keptImages.splice(${i},1);showKept()}">`).join('');showImages()}
+function editVisit(i){let v=db.find(p=>p.id===selected).visits[i];editing=vkey(v);keptImages=(v.images||[]).filter(isImg);
+for(let n of [24,25,26,27,28])$('v'+n).value=v[n]||'';$('follow').value=v[30]||'';for(let [k] of uroFields)$('uro_'+k).value=(v.urology||{})[k]||'';
+for(let k of ['procedure','date','side','anesthesia','surgeon','findings','details','complications'])$('op_'+k).value=(v.procedure||{})[k==='procedure'?'name':k]||'';
+$('visitTitle').textContent=L('edit_v')+' · '+v.date;showKept();$('visitTitle').scrollIntoView()}
+function printVisit(i){let p=db.find(x=>x.id===selected),v=p.visits[i];Clinic.printPage(`<html dir="${lang==='en'?'ltr':'rtl'}"><meta charset="utf-8"><body style="font-family:${esc(prefs.font||'sans-serif')};font-size:${Number(prefs.size)||16}px;color:${esc(!prefs.dark&&prefs.ink||'#000000')};padding:24px"><h2 style="color:${esc(prefs.main||'#0b6170')}">${esc(prefs.name||T(0))}</h2><p>${esc(prefs.doctor)} ${esc(prefs.specialty)}<br>${esc(prefs.address)} ${esc(prefs.phone)}</p><hr><p>${esc(p.name)} · ${esc(p.no)} · ${esc(p.birth)}<br>${esc(v.date)}</p><h3>℞</h3><p style="white-space:pre-wrap;font-size:1.15em">${esc(v[28])}</p>${v[30]?`<p>${T(30)}: ${esc(v[30])}</p>`:''}</body></html>`)}
+function zoom(src){let d=document.createElement('div');d.style='position:fixed;inset:0;background:#000e;z-index:9;display:grid;place-items:center';let im=new Image();im.src=src;im.style='max-width:95%;max-height:90vh';d.append(im);d.onclick=()=>d.remove();document.body.append(d)}
+function imageData(f){return new Promise((ok,no)=>{let r=new FileReader();r.onload=()=>{let im=new Image();im.onload=()=>{try{let c=document.createElement('canvas'),k=Math.min(1,1800/Math.max(im.width,im.height));c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));let x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.85))}catch(e){no(e)}};im.onerror=no;im.src=r.result};r.onerror=no;r.readAsDataURL(f)})}
+async function addVisit(){let prev=editing&&(db.find(p=>p.id===selected).visits||[]).find(x=>vkey(x)===editing);let v={vid:prev&&prev.vid||newId(),date:prev?prev.date:date(),images:[...keptImages]};for(let n of [24,25,26,27,28])v[n]=$('v'+n).value.trim();v[30]=$('follow').value;v.urology={};for(let [k] of uroFields)v.urology[k]=$('uro_'+k).value.trim();v.procedure={};for(let k of ['procedure','date','side','anesthesia','surgeon','findings','details','complications'])v.procedure[k==='procedure'?'name':k]=$('op_'+k).value.trim();let files=[...$('images').files];if(!editing&&!files.length&&![24,25,26,27,28,30].some(n=>v[n])&&!Object.values(v.urology).some(Boolean)&&!Object.values(v.procedure).some(Boolean))return;let id=selected;$('saveVisit').disabled=true;try{for(let f of files)v.images.push(await imageData(f));if(commit(d=>d.map(p=>p.id===id?{...p,next:v[30]||p.next,visits:editing?p.visits.map(x=>vkey(x)===editing?v:x):[v,...(p.visits||[])]}:p)))view(id);else $('saveVisit').disabled=false}catch(e){notice(T(36));$('saveVisit').disabled=false}}
+function removePatient(){if(confirm(L('to_trash'))&&commit(d=>d.map(p=>p.id===selected?{...p,deleted:Date.now()}:p)))doctorHome()}
+function backup(){if(confirm(L('bk_q')))Clinic.exportBackup()}
+window.receiveBackup=s=>{try{let a=JSON.parse(s);if(!Array.isArray(a)||!a.every(p=>p&&typeof p.id==='string'&&/^[a-zA-Z0-9_-]+$/.test(p.id)&&typeof p.name==='string'&&Array.isArray(p.visits)))throw Error();
+if(!confirm(L('rs_q')+' '+a.length))return;
+if(commit(d=>{let m=new Map(d.map(p=>[p.id,p]));for(let b of a){let c=m.get(b.id);if(!c){m.set(b.id,b);continue}let seen=new Set((c.visits||[]).map(vkey));m.set(b.id,{...c,visits:[...(c.visits||[]),...b.visits.filter(v=>!seen.has(vkey(v)))]})}return[...m.values()]}))doctorHome()}catch(e){notice(T(36))}};
+window.notice=notice;window.goBack=()=>{if(screen==='form'&&selected)view(selected);else if(screen==='view'||screen==='form'||screen==='list'||screen==='trash')doctorHome();else chooseMode();return true};
+appearance();chooseMode();if(locked)notice(T(36));
+</script></body></html>
